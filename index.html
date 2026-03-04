@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Rohit Kumar | AI & Business Automation Engineer specializing in WhatsApp Automation, Custom CRM Systems, and AI-Powered Industrial Solutions.">
+    <title>Rohit Kumar | AI & Business Automation Engineer</title>
+    <link rel="icon" href="https://raw.githubusercontent.com/FortAwesome/Font-Awesome/6.x/svgs/solid/robot.svg"
+        type="image/svg+xml">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.1/vanilla-tilt.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;700&family=Space+Mono&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-deep: #02040a;
+            --bg-accent: #0a1128;
+            --neon-blue: #00f2ff;
+            --neon-glow: rgba(0, 242, 255, 0.4);
+            --glass: rgba(10, 17, 40, 0.7);
+            --text-main: #e0e6ed;
+            --text-dim: #94a3b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: crosshair;
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            font-family: 'Outfit', sans-serif;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(ellipse at 30% 40%, #060d1f 0%, var(--bg-deep) 70%);
+        }
+
+        #neural-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .grid-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                linear-gradient(rgba(0, 242, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 242, 255, 0.05) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .mono {
+            font-family: 'Space Mono', monospace;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 0.8rem;
+        }
+
+        .glow-text {
+            text-shadow: 0 0 15px var(--neon-glow);
+        }
+
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 1.2rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0, 242, 255, 0.06);
+        }
+
+        .logo {
+            font-weight: 700;
+            font-size: 1.4rem;
+            background: linear-gradient(90deg, #fff, var(--neon-blue));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-dim);
+            text-decoration: none;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.7rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--neon-blue);
+        }
+
+        section {
+            padding: 3.5rem 5%;
+            position: relative;
+            z-index: 1;
+        }
+
+        .section-label {
+            color: var(--neon-blue);
+            margin-bottom: 1rem;
+        }
+
+        /* ─── Hero ─── */
+        .hero {
+            min-height: unset;
+            padding-top: 7rem;
+            padding-bottom: 3rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            align-items: center;
+            gap: 3rem;
+        }
+
+        .hero-left {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 1.5rem;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            line-height: 1.1;
+        }
+
+        .hero p {
+            font-size: 1.1rem;
+            color: var(--text-dim);
+            max-width: 520px;
+        }
+
+        .hero-right {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .hero-stat-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .hero-stat-card {
+            background: var(--glass);
+            border: 1px solid rgba(0, 242, 255, 0.12);
+            border-radius: 6px;
+            padding: 1.5rem;
+            position: relative;
+            overflow: hidden;
+            transition: border-color 0.3s;
+        }
+
+        .hero-stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 3px;
+            height: 100%;
+            background: var(--neon-blue);
+            opacity: 0.6;
+        }
+
+        .hero-stat-card:hover {
+            border-color: var(--neon-blue);
+        }
+
+        .hero-stat-card h4 {
+            font-size: 2rem;
+            color: var(--neon-blue);
+            font-weight: 700;
+        }
+
+        .hero-stat-card p {
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            font-family: 'Space Mono', monospace;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 0.25rem;
+        }
+
+        .cta-group {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .cta-button {
+            padding: 1rem 2rem;
+            background: transparent;
+            border: 1px solid var(--neon-blue);
+            color: var(--neon-blue);
+            text-decoration: none;
+            font-weight: 700;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            position: relative;
+            overflow: hidden;
+            transition: 0.3s;
+            display: inline-block;
+            box-shadow: 0 0 20px rgba(0, 242, 255, 0.1);
+        }
+
+        .cta-button:hover {
+            background: var(--neon-blue);
+            color: var(--bg-deep);
+            box-shadow: 0 0 40px var(--neon-glow);
+        }
+
+        .cta-button.secondary {
+            border-color: rgba(255, 255, 255, 0.2);
+            color: var(--text-dim);
+        }
+
+        .cta-button.secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            box-shadow: none;
+        }
+
+        /* ─── Marquee ─── */
+        .marquee-container {
+            overflow: hidden;
+            padding: 1.2rem 0;
+            background: rgba(0, 242, 255, 0.02);
+            border-top: 1px solid rgba(0, 242, 255, 0.1);
+            border-bottom: 1px solid rgba(0, 242, 255, 0.1);
+        }
+
+        .marquee-content {
+            display: flex;
+            white-space: nowrap;
+            gap: 4rem;
+            animation: scroll 30s linear infinite;
+        }
+
+        @keyframes scroll {
+            0% {
+                transform: translateX(0);
+            }
+
+            100% {
+                transform: translateX(-50%);
+            }
+        }
+
+        .tech-item {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-dim);
+            transition: 0.3s;
+        }
+
+        .tech-item:hover {
+            color: var(--neon-blue);
+            text-shadow: 0 0 10px var(--neon-glow);
+        }
+
+        /* ─── About ─── */
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            align-items: center;
+            margin-top: 1.5rem;
+        }
+
+        .about-text h2 {
+            font-size: clamp(2rem, 3vw, 2.8rem);
+            margin-bottom: 1.5rem;
+            line-height: 1.2;
+        }
+
+        .about-text p {
+            color: var(--text-dim);
+            font-size: 1.1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .about-features {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .about-feature {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: var(--text-dim);
+            font-size: 0.95rem;
+        }
+
+        .about-feature span.dot {
+            width: 6px;
+            height: 6px;
+            background: var(--neon-blue);
+            border-radius: 50%;
+            flex-shrink: 0;
+            box-shadow: 0 0 8px var(--neon-glow);
+        }
+
+        .arch-viz {
+            position: relative;
+            height: 340px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px dashed rgba(0, 242, 255, 0.25);
+            border-radius: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .node {
+            width: 80px;
+            height: 80px;
+            background: var(--bg-accent);
+            border: 1px solid var(--neon-blue);
+            position: absolute;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.65rem;
+            text-align: center;
+            box-shadow: 0 0 15px var(--neon-glow);
+            animation: float 4s ease-in-out infinite;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-15px);
+            }
+        }
+
+        /* ─── Expertise ─── */
+        .expertise-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            align-items: start;
+            margin-top: 1.5rem;
+        }
+
+        .expertise-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .card {
+            background: var(--glass);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 2rem 1.75rem;
+            border-radius: 6px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            transform-style: preserve-3d;
+        }
+
+        .card:hover {
+            border-color: var(--neon-blue);
+            background: rgba(0, 242, 255, 0.04);
+            transform: translateY(-4px);
+        }
+
+        .card-icon {
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+            color: var(--neon-blue);
+            transform: translateZ(30px);
+        }
+
+        .card h3 {
+            font-size: 1.05rem;
+            margin-bottom: 0.5rem;
+            transform: translateZ(30px);
+        }
+
+        .card p {
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            line-height: 1.6;
+            transform: translateZ(30px);
+        }
+
+        .expertise-side-info {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 2rem;
+        }
+
+        .expertise-side-info h2 {
+            font-size: clamp(2rem, 3vw, 2.8rem);
+            line-height: 1.2;
+        }
+
+        .expertise-side-info p {
+            color: var(--text-dim);
+            font-size: 1rem;
+        }
+
+        .tech-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .tag {
+            padding: 0.35rem 0.85rem;
+            border: 1px solid rgba(0, 242, 255, 0.25);
+            border-radius: 20px;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.65rem;
+            color: var(--neon-blue);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* ─── Impact ─── */
+        .impact-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            background: var(--glass);
+            padding: 2rem 2.5rem;
+            border-radius: 8px;
+            border-left: 4px solid var(--neon-blue);
+            margin-top: 1.5rem;
+        }
+
+        .stat-item {
+            text-align: center;
+            position: relative;
+        }
+
+        .stat-item:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 20%;
+            bottom: 20%;
+            width: 1px;
+            background: rgba(0, 242, 255, 0.15);
+        }
+
+        .stat-item h3 {
+            font-size: 3rem;
+            color: var(--neon-blue);
+            line-height: 1;
+        }
+
+        .stat-item p {
+            color: var(--text-dim);
+            margin-top: 0.5rem;
+            font-size: 0.75rem;
+        }
+
+        /* ─── Cases ─── */
+        .cases-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            align-items: start;
+            margin-top: 1.5rem;
+        }
+
+        .cases-side-info {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            gap: 1rem;
+        }
+
+        .cases-side-info h2 {
+            font-size: clamp(1.6rem, 2.5vw, 2.2rem);
+            line-height: 1.2;
+            margin: 0;
+        }
+
+        .cases-side-info p {
+            color: var(--text-dim);
+            font-size: 0.95rem;
+            margin: 0;
+        }
+
+        .cases-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        .case-card {
+            background: var(--glass);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 2rem;
+            border-radius: 6px;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .case-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--neon-blue), transparent);
+        }
+
+        .case-card:hover {
+            border-color: var(--neon-blue);
+            transform: translateY(-3px);
+        }
+
+        .case-label {
+            color: var(--neon-blue);
+            margin-bottom: 0.75rem;
+        }
+
+        .case-card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .case-card p {
+            color: var(--text-dim);
+            font-size: 0.95rem;
+        }
+
+        .case-metric {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 1.25rem;
+            padding-top: 1.25rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .case-metric strong {
+            color: var(--neon-blue);
+            font-size: 1.4rem;
+        }
+
+        .case-metric span {
+            color: var(--text-dim);
+            font-size: 0.8rem;
+        }
+
+        /* ─── Workflow ─── */
+        .workflow-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin-top: 2rem;
+            position: relative;
+        }
+
+        .workflow-grid::before {
+            content: '';
+            position: absolute;
+            top: 2.5rem;
+            left: 16%;
+            right: 16%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(0, 242, 255, 0.3), transparent);
+        }
+
+        .workflow-step {
+            text-align: center;
+            padding: 2rem 1.5rem;
+            background: var(--glass);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 8px;
+            position: relative;
+            transition: border-color 0.3s;
+        }
+
+        .workflow-step:hover {
+            border-color: var(--neon-blue);
+        }
+
+        .step-number {
+            width: 50px;
+            height: 50px;
+            border: 1px solid var(--neon-blue);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.25rem;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.9rem;
+            color: var(--neon-blue);
+            box-shadow: 0 0 15px rgba(0, 242, 255, 0.15);
+            background: var(--bg-deep);
+        }
+
+        .workflow-step h4 {
+            color: var(--neon-blue);
+            margin-bottom: 0.75rem;
+            font-size: 1.1rem;
+        }
+
+        .workflow-step p {
+            color: var(--text-dim);
+            font-size: 0.9rem;
+        }
+
+        /* ─── Footer ─── */
+        .footer {
+            padding: 3rem 5%;
+            background: #000;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .contact-flex {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            align-items: center;
+            gap: 3rem;
+        }
+
+        .contact-info h2 {
+            font-size: clamp(2rem, 3.5vw, 3rem);
+            margin: 1rem 0 1.5rem;
+        }
+
+        .contact-details {
+            display: flex;
+            gap: 3rem;
+            flex-wrap: wrap;
+        }
+
+        .contact-details p {
+            color: var(--text-dim);
+            font-size: 0.95rem;
+        }
+
+        .contact-details strong {
+            color: var(--text-main);
+        }
+
+        .footer-bottom {
+            margin-top: 3rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            padding-top: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* ─── Why Automate ─── */
+        .why-automate-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 2.5rem;
+        }
+
+        .why-header h2 {
+            font-size: clamp(1.8rem, 3vw, 2.8rem);
+            line-height: 1.2;
+            margin-top: 0.75rem;
+            max-width: 700px;
+        }
+
+        .pain-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.25rem;
+        }
+
+        .pain-card {
+            background: rgba(255, 60, 60, 0.04);
+            border: 1px solid rgba(255, 60, 60, 0.15);
+            border-radius: 6px;
+            padding: 1.75rem 1.5rem;
+            transition: border-color 0.3s, transform 0.3s;
+        }
+
+        .pain-card:hover {
+            border-color: rgba(255, 60, 60, 0.4);
+            transform: translateY(-3px);
+        }
+
+        .pain-icon {
+            font-size: 1.8rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .pain-card h4 {
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-main);
+        }
+
+        .pain-card p {
+            color: var(--text-dim);
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+
+        .pain-stat {
+            margin-top: 1rem;
+            padding-top: 0.75rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            font-family: 'Space Mono', monospace;
+        }
+
+        .pain-stat strong {
+            color: #ff6b6b;
+        }
+
+        .vs-banner {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 2rem;
+            align-items: center;
+            background: var(--glass);
+            border: 1px solid rgba(0, 242, 255, 0.1);
+            border-radius: 8px;
+            padding: 2.5rem 3rem;
+        }
+
+        .vs-before ul,
+        .vs-after ul {
+            list-style: none;
+            margin-top: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        .vs-before li,
+        .vs-after li {
+            font-size: 0.92rem;
+            padding-left: 1.2rem;
+            position: relative;
+            color: var(--text-dim);
+        }
+
+        .vs-before li::before {
+            content: '✗';
+            position: absolute;
+            left: 0;
+            color: #ff4444;
+            font-size: 0.8rem;
+        }
+
+        .vs-after li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: var(--neon-blue);
+            font-size: 0.8rem;
+        }
+
+        .vs-after li {
+            color: var(--text-main);
+        }
+
+        .vs-divider {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .vs-arrow {
+            font-size: 2.5rem;
+            color: var(--neon-blue);
+            text-shadow: 0 0 20px var(--neon-glow);
+            animation: pulse-arrow 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse-arrow {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: translateX(0);
+            }
+
+            50% {
+                opacity: 0.5;
+                transform: translateX(6px);
+            }
+        }
+
+        @media (max-width: 900px) {
+            .pain-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .vs-banner {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .vs-before li,
+            .vs-after li {
+                text-align: left;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .pain-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ─── Scrollbar ─── */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-deep);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--neon-blue);
+            border-radius: 2px;
+        }
+
+        /* ─── Responsive ─── */
+        @media (max-width: 900px) {
+            .hero {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-right {
+                display: none;
+            }
+
+            .about-grid,
+            .expertise-layout,
+            .cases-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .expertise-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .impact-stats {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .workflow-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .workflow-grid::before {
+                display: none;
+            }
+
+            .contact-flex {
+                grid-template-columns: 1fr;
+            }
+
+            nav {
+                padding: 1rem 5%;
+            }
+
+            .nav-links {
+                display: none;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .expertise-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .impact-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-stat-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="canvas-container">
+        <canvas id="neural-canvas"></canvas>
+    </div>
+    <div class="grid-overlay"></div>
+
+    <nav>
+        <div class="logo">ROHIT KUMAR</div>
+        <ul class="nav-links">
+            <li><a href="#about">About</a></li>
+            <li><a href="#expertise">Expertise</a></li>
+            <li><a href="#cases">Work</a></li>
+            <li><a href="#workflow">Process</a></li>
+        </ul>
+        <div class="mono" style="color:var(--neon-blue)">SYSTEM_STATUS: ONLINE</div>
+    </nav>
+
+    <!-- ═══ Hero ═══ -->
+    <section class="hero">
+        <div class="hero-left">
+            <div class="mono glow-text section-label">Engineering Intelligent Automation</div>
+            <h1>Building <span style="color: var(--neon-blue);">AI-Powered</span> Systems That Scale Businesses</h1>
+            <p>Expert in WhatsApp Automation, Custom CRM Systems, and AI-Integrated Platforms for Manufacturing and
+                Industrial SMEs.</p>
+            <div class="cta-group">
+                <a href="https://wa.me/918219262176" class="cta-button"
+                    aria-label="Book a free consultation via WhatsApp">BOOK FREE CONSULTATION</a>
+                <a href="#cases" class="cta-button secondary">VIEW MY WORK</a>
+            </div>
+        </div>
+
+        <div class="hero-right">
+            <div class="hero-stat-row">
+                <div class="hero-stat-card">
+                    <h4>90%</h4>
+                    <p>Faster Response Time</p>
+                </div>
+                <div class="hero-stat-card">
+                    <h4>40%</h4>
+                    <p>Reduced Manual Labor</p>
+                </div>
+            </div>
+            <div class="hero-stat-row">
+                <div class="hero-stat-card">
+                    <h4>2.5x</h4>
+                    <p>Lead Conversion Rate</p>
+                </div>
+                <div class="hero-stat-card">
+                    <h4>100%</h4>
+                    <p>Process Control</p>
+                </div>
+            </div>
+            <div class="hero-stat-card" style="background: rgba(0,242,255,0.04); border-color: rgba(0,242,255,0.3);">
+                <div class="mono" style="color: var(--neon-blue); margin-bottom: 0.5rem;">CURRENTLY AVAILABLE FOR
+                    PROJECTS</div>
+                <p style="color: var(--text-dim); font-size: 0.9rem;">Industrial AI · WhatsApp Bots · Custom CRM ·
+                    Process Automation</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tech Stack Marquee -->
+    <div class="marquee-container">
+        <div class="marquee-content">
+            <span class="tech-item mono">24/7 AUTOMATED SUPPORT</span>
+            <span class="tech-item mono">SMART INVENTORY TRACKING</span>
+            <span class="tech-item mono">WHATSAPP LEAD GEN BOTS</span>
+            <span class="tech-item mono">ZERO MANUAL DATA ENTRY</span>
+            <span class="tech-item mono">REAL-TIME AI INSIGHTS</span>
+            <span class="tech-item mono">CUSTOM CRM SOLUTIONS</span>
+            <span class="tech-item mono">INDUSTRIAL WORKFLOW OPS</span>
+            <span class="tech-item mono">SCALE YOUR OPERATIONS</span>
+            <span class="tech-item mono">24/7 AUTOMATED SUPPORT</span>
+            <span class="tech-item mono">SMART INVENTORY TRACKING</span>
+            <span class="tech-item mono">WHATSAPP LEAD GEN BOTS</span>
+            <span class="tech-item mono">ZERO MANUAL DATA ENTRY</span>
+            <span class="tech-item mono">REAL-TIME AI INSIGHTS</span>
+            <span class="tech-item mono">CUSTOM CRM SOLUTIONS</span>
+            <span class="tech-item mono">INDUSTRIAL WORKFLOW OPS</span>
+            <span class="tech-item mono">SCALE YOUR OPERATIONS</span>
+        </div>
+    </div>
+
+    <!-- ═══ About ═══ -->
+    <section id="about">
+        <div class="mono section-label">01 // MINDSET</div>
+        <div class="about-grid">
+            <div class="about-text">
+                <h2>The Automation Engineer's Mindset</h2>
+                <p>I don't just write code — I architect ecosystems. By bridging the gap between industrial processes
+                    and cutting-edge AI, I create systems that eliminate human error, accelerate response times, and
+                    allow business owners to focus on growth while the machine handles the complexity.</p>
+                <div class="about-features">
+                    <div class="about-feature"><span class="dot"></span> Systems that self-correct and adapt in
+                        real-time</div>
+                    <div class="about-feature"><span class="dot"></span> Deep integration with industrial workflows
+                    </div>
+                    <div class="about-feature"><span class="dot"></span> End-to-end ownership from design to deployment
+                    </div>
+                    <div class="about-feature"><span class="dot"></span> WhatsApp-first automation for SME accessibility
+                    </div>
+                </div>
+            </div>
+            <div class="arch-viz">
+                <div class="node" style="top: 18%; left: 18%;">AI BRAIN</div>
+                <div class="node" style="top: 48%; left: 46%; animation-delay: 1s;">LOGIC</div>
+                <div class="node" style="top: 28%; right: 15%; animation-delay: 0.5s;">DATA</div>
+                <div class="node" style="bottom: 18%; left: 28%; animation-delay: 1.5s;">API</div>
+                <svg width="100%" height="100%" style="position: absolute; pointer-events: none;">
+                    <line x1="25%" y1="25%" x2="52%" y2="55%" stroke="rgba(0, 242, 255, 0.2)" stroke-width="1" />
+                    <line x1="80%" y1="35%" x2="52%" y2="55%" stroke="rgba(0, 242, 255, 0.2)" stroke-width="1" />
+                    <line x1="35%" y1="80%" x2="52%" y2="55%" stroke="rgba(0, 242, 255, 0.2)" stroke-width="1" />
+                    <line x1="25%" y1="25%" x2="80%" y2="35%" stroke="rgba(0, 242, 255, 0.1)" stroke-width="1"
+                        stroke-dasharray="4,4" />
+                </svg>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ Expertise ═══ -->
+    <section id="expertise">
+        <div class="mono section-label">02 // CORE_CAPABILITIES</div>
+        <div class="expertise-layout">
+            <div class="expertise-grid">
+                <div class="card" data-tilt data-tilt-max="12" data-tilt-speed="400" data-tilt-glare
+                    data-tilt-max-glare="0.15">
+                    <div class="card-icon">⚡</div>
+                    <h3>WhatsApp Lead Automation</h3>
+                    <p>Automated lead nurturing and support bots that convert prospects while you sleep.</p>
+                </div>
+                <div class="card" data-tilt data-tilt-max="12" data-tilt-speed="400" data-tilt-glare
+                    data-tilt-max-glare="0.15">
+                    <div class="card-icon">🏗️</div>
+                    <h3>Custom CRM Systems</h3>
+                    <p>Tailored dashboards built specifically for industrial manufacturing workflows.</p>
+                </div>
+                <div class="card" data-tilt data-tilt-max="12" data-tilt-speed="400" data-tilt-glare
+                    data-tilt-max-glare="0.15">
+                    <div class="card-icon">🤖</div>
+                    <h3>AI Integrated Apps</h3>
+                    <p>Deploying LLMs and Neural Networks to solve real-world business bottlenecks.</p>
+                </div>
+                <div class="card" data-tilt data-tilt-max="12" data-tilt-speed="400" data-tilt-glare
+                    data-tilt-max-glare="0.15">
+                    <div class="card-icon">⚙️</div>
+                    <h3>Process Automation</h3>
+                    <p>End-to-end inventory tracking and industrial workflow optimization.</p>
+                </div>
+            </div>
+            <div class="expertise-side-info">
+                <h2>Built for <span style="color: var(--neon-blue);">Industrial</span> Scale</h2>
+                <p>Every solution I build is engineered to handle the demands of real manufacturing and industrial
+                    environments — not just demos. Reliable, scalable, and maintainable.</p>
+                <div class="tech-tags">
+                    <span class="tag">Python</span>
+                    <span class="tag">Node.js</span>
+                    <span class="tag">WhatsApp API</span>
+                    <span class="tag">OpenAI</span>
+                    <span class="tag">Computer Vision</span>
+                    <span class="tag">REST APIs</span>
+                    <span class="tag">PostgreSQL</span>
+                    <span class="tag">n8n</span>
+                    <span class="tag">Make.com</span>
+                    <span class="tag">LangChain</span>
+                </div>
+                <a href="https://wa.me/918219262176" class="cta-button" style="align-self: flex-start;">GET A FREE
+                    AUDIT</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ Impact ═══ -->
+    <section id="impact">
+        <div class="mono section-label">03 // MEASURABLE_IMPACT</div>
+        <div class="impact-stats">
+            <div class="stat-item">
+                <h3>90%</h3>
+                <p class="mono">Faster Response Time</p>
+            </div>
+            <div class="stat-item">
+                <h3>40%</h3>
+                <p class="mono">Reduced Manual Labor</p>
+            </div>
+            <div class="stat-item">
+                <h3>2.5x</h3>
+                <p class="mono">Lead Conversion</p>
+            </div>
+            <div class="stat-item">
+                <h3>100%</h3>
+                <p class="mono">Process Control</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ Case Studies ═══ -->
+    <section id="cases">
+        <div class="mono section-label" style="text-align: right;">04 // INDUSTRIAL_CASE_STUDIES</div>
+        <div class="cases-layout">
+            <div class="cases-side-info">
+                <h2>Real Projects, <span style="color: var(--neon-blue);">Real Results</span></h2>
+                <p>Every project is a systems challenge. I analyze your bottleneck, architect the solution, and deploy
+                    it — with measurable outcomes from day one.</p>
+                <a href="https://wa.me/918219262176" class="cta-button" style="align-self: flex-start;">DISCUSS YOUR
+                    PROJECT</a>
+            </div>
+            <div class="cases-grid">
+                <div class="case-card">
+                    <div class="mono case-label">Project Alpha</div>
+                    <h3>Smart Inventory AI</h3>
+                    <p>Implemented a computer-vision based inventory tracking system for a large manufacturing unit,
+                        eliminating manual stock counts and human error completely.</p>
+                    <div class="case-metric">
+                        <strong>70%</strong>
+                        <span>Reduction in audit time</span>
+                    </div>
+                </div>
+                <div class="case-card">
+                    <div class="mono case-label">Project Beta</div>
+                    <h3>24/7 Lead Engine</h3>
+                    <p>Architected a multi-agent WhatsApp system that qualifies leads, answers queries, and syncs
+                        directly with custom CRM APIs — fully autonomous.</p>
+                    <div class="case-metric">
+                        <strong>2.5x</strong>
+                        <span>Increase in qualified leads</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ Why Automate ═══ -->
+    <section id="why-automate" style="padding: 0 5% 3.5rem;">
+        <div class="why-automate-wrapper">
+            <div class="why-header">
+                <div class="mono section-label">05.0 // THE PROBLEM</div>
+                <h2>Most SMEs Are Losing <span style="color:var(--neon-blue)">Money Every Day</span> to Manual Work</h2>
+            </div>
+            <div class="pain-grid">
+                <div class="pain-card">
+                    <div class="pain-icon">⏳</div>
+                    <h4>Slow Response Times</h4>
+                    <p>Leads go cold while your team manually replies to WhatsApp messages hours later.</p>
+                    <div class="pain-stat">Avg. lead response: <strong>4–8 hrs</strong></div>
+                </div>
+                <div class="pain-card">
+                    <div class="pain-icon">📋</div>
+                    <h4>Manual Data Entry</h4>
+                    <p>Staff spending hours copying data between spreadsheets, WhatsApp, and ERP systems.</p>
+                    <div class="pain-stat">Wasted per week: <strong>10–20 hrs</strong></div>
+                </div>
+                <div class="pain-card">
+                    <div class="pain-icon">🔍</div>
+                    <h4>No Real-time Visibility</h4>
+                    <p>Inventory decisions made on guesswork because stock data is always 1–2 days old.</p>
+                    <div class="pain-stat">Error rate: <strong>up to 30%</strong></div>
+                </div>
+                <div class="pain-card">
+                    <div class="pain-icon">📉</div>
+                    <h4>Leaking Revenue</h4>
+                    <p>Follow-ups forgotten, leads lost, and repeat customers lost to faster competitors.</p>
+                    <div class="pain-stat">Leads lost to delay: <strong>~60%</strong></div>
+                </div>
+            </div>
+            <div class="vs-banner">
+                <div class="vs-before">
+                    <span class="mono" style="color: #ff4444; font-size: 0.7rem;">BEFORE AUTOMATION</span>
+                    <ul>
+                        <li>Manual lead tracking in Excel</li>
+                        <li>WhatsApp replies take hours</li>
+                        <li>Inventory audits take days</li>
+                        <li>No system, all tribal knowledge</li>
+                    </ul>
+                </div>
+                <div class="vs-divider">
+                    <div class="vs-arrow">→</div>
+                    <span class="mono" style="color: var(--text-dim); font-size: 0.65rem;">MY SYSTEMS</span>
+                </div>
+                <div class="vs-after">
+                    <span class="mono" style="color: var(--neon-blue); font-size: 0.7rem;">AFTER AUTOMATION</span>
+                    <ul>
+                        <li>AI qualifies leads instantly, 24/7</li>
+                        <li>Bot responds in under 30 seconds</li>
+                        <li>Real-time computer vision inventory</li>
+                        <li>Documented, scalable, zero-downtime</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ Workflow ═══ -->
+    <section id="workflow">
+        <div class="mono section-label">05 // EXECUTION_WORKFLOW</div>
+        <div class="workflow-grid">
+            <div class="workflow-step">
+                <div class="step-number">01</div>
+                <h4>Discovery</h4>
+                <p>In-depth analysis of your current business bottlenecks, manual processes, and automation
+                    opportunities.</p>
+            </div>
+            <div class="workflow-step">
+                <div class="step-number">02</div>
+                <h4>Architecture</h4>
+                <p>Designing a custom AI ecosystem that fits seamlessly with your industrial workflow and team
+                    structure.</p>
+            </div>
+            <div class="workflow-step">
+                <div class="step-number">03</div>
+                <h4>Deployment</h4>
+                <p>Rigorous testing and staging before full-scale deployment on your infrastructure with ongoing
+                    support.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ Footer ═══ -->
+    <footer class="footer">
+        <div class="contact-flex">
+            <div class="contact-info">
+                <div class="mono section-label">06 // SECURE_CONNECTION</div>
+                <h2>Let's Engineer Your Future.</h2>
+                <div class="contact-details">
+                    <p><strong>Phone:</strong> +91 8219262176</p>
+                    <p><strong>Email:</strong> badarpurboom&#64;gmail.com</p>
+                </div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 1rem; align-items: flex-end;">
+                <a href="https://wa.me/918219262176" class="cta-button" aria-label="Direct message on WhatsApp">WHATSAPP
+                    DIRECT</a>
+                <a href="https://wa.me/918219262176" class="cta-button secondary">SCHEDULE A CALL</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p class="mono" style="color: var(--text-dim);">© 2026 ROHIT KUMAR</p>
+            <p class="mono" style="color: var(--text-dim);">STAY AUTOMATED</p>
+        </div>
+    </footer>
+
+    <script>
+        // ─── Neural Network Canvas Background ───
+        const canvas = document.getElementById('neural-canvas');
+        const ctx = canvas.getContext('2d');
+        let W, H, nodes = [], mouseX = 0, mouseY = 0;
+
+        const NODE_COUNT = 80;
+        const MAX_DIST = 160;
+        const NEON = '0, 242, 255';
+
+        function resize() {
+            W = canvas.width = window.innerWidth;
+            H = canvas.height = window.innerHeight;
+        }
+        resize();
+        window.addEventListener('resize', resize);
+
+        // Node class
+        class Node {
+            constructor() { this.reset(true); }
+            reset(init) {
+                this.x = Math.random() * W;
+                this.y = init ? Math.random() * H : -20;
+                this.vx = (Math.random() - 0.5) * 0.4;
+                this.vy = (Math.random() - 0.5) * 0.4;
+                this.r = Math.random() * 2 + 1;
+                this.pulse = Math.random() * Math.PI * 2;
+                this.pulseSpeed = 0.02 + Math.random() * 0.02;
+                this.type = Math.random() > 0.85 ? 'hub' : 'node'; // hubs are bigger
+                if (this.type === 'hub') this.r = Math.random() * 3 + 3;
+            }
+            update() {
+                this.pulse += this.pulseSpeed;
+                // Mouse repulsion
+                const dx = this.x - mouseX;
+                const dy = this.y - mouseY;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                if (dist < 120) {
+                    this.vx += (dx / dist) * 0.15;
+                    this.vy += (dy / dist) * 0.15;
+                }
+                // Dampen
+                this.vx *= 0.98;
+                this.vy *= 0.98;
+                this.x += this.vx;
+                this.y += this.vy;
+                // Wrap
+                if (this.x < -20) this.x = W + 20;
+                if (this.x > W + 20) this.x = -20;
+                if (this.y < -20) this.y = H + 20;
+                if (this.y > H + 20) this.y = -20;
+            }
+            draw() {
+                const glow = (Math.sin(this.pulse) + 1) / 2;
+                const alpha = this.type === 'hub' ? 0.6 + glow * 0.4 : 0.3 + glow * 0.3;
+                const radius = this.type === 'hub' ? this.r + glow * 2 : this.r;
+
+                if (this.type === 'hub') {
+                    // Outer ring
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, radius + 6, 0, Math.PI * 2);
+                    ctx.strokeStyle = `rgba(${NEON}, ${glow * 0.25})`;
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                    // Inner glow
+                    const grad = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, radius + 4);
+                    grad.addColorStop(0, `rgba(${NEON}, ${alpha})`);
+                    grad.addColorStop(1, `rgba(${NEON}, 0)`);
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, radius + 4, 0, Math.PI * 2);
+                    ctx.fillStyle = grad;
+                    ctx.fill();
+                }
+
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(${NEON}, ${alpha})`;
+                ctx.fill();
+            }
+        }
+
+        // Data packets flowing along edges
+        class Packet {
+            constructor(a, b) {
+                this.a = a; this.b = b;
+                this.t = 0;
+                this.speed = 0.005 + Math.random() * 0.012;
+            }
+            update() { this.t += this.speed; }
+            draw() {
+                const x = this.a.x + (this.b.x - this.a.x) * this.t;
+                const y = this.a.y + (this.b.y - this.a.y) * this.t;
+                ctx.beginPath();
+                ctx.arc(x, y, 2.5, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(${NEON}, 0.9)`;
+                ctx.fill();
+                // Tail
+                ctx.beginPath();
+                ctx.arc(x, y, 5, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(${NEON}, 0.15)`;
+                ctx.fill();
+            }
+            done() { return this.t >= 1; }
+        }
+
+        for (let i = 0; i < NODE_COUNT; i++) nodes.push(new Node());
+
+        let packets = [];
+        let frameCount = 0;
+
+        function drawConnections() {
+            for (let i = 0; i < nodes.length; i++) {
+                for (let j = i + 1; j < nodes.length; j++) {
+                    const dx = nodes[i].x - nodes[j].x;
+                    const dy = nodes[i].y - nodes[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < MAX_DIST) {
+                        const alpha = (1 - dist / MAX_DIST) * 0.18;
+                        // Thicker lines for hub connections
+                        const isHubConn = nodes[i].type === 'hub' || nodes[j].type === 'hub';
+                        ctx.beginPath();
+                        ctx.moveTo(nodes[i].x, nodes[i].y);
+                        ctx.lineTo(nodes[j].x, nodes[j].y);
+                        ctx.strokeStyle = `rgba(${NEON}, ${isHubConn ? alpha * 2 : alpha})`;
+                        ctx.lineWidth = isHubConn ? 1 : 0.5;
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+
+        function spawnPackets() {
+            // Randomly spawn packets between close nodes
+            const a = nodes[Math.floor(Math.random() * nodes.length)];
+            const b = nodes[Math.floor(Math.random() * nodes.length)];
+            if (a !== b) {
+                const dx = a.x - b.x, dy = a.y - b.y;
+                if (Math.sqrt(dx * dx + dy * dy) < MAX_DIST) packets.push(new Packet(a, b));
+            }
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            ctx.clearRect(0, 0, W, H);
+
+            frameCount++;
+            if (frameCount % 18 === 0 && packets.length < 25) spawnPackets();
+
+            drawConnections();
+            nodes.forEach(n => { n.update(); n.draw(); });
+
+            packets = packets.filter(p => !p.done());
+            packets.forEach(p => { p.update(); p.draw(); });
+        }
+        animate();
+
+        document.addEventListener('mousemove', e => {
+            mouseX = e.clientX;
+            mouseY = e.clientY + window.scrollY; // account for scroll
+        });
+
+        // ─── GSAP Animations ───
+        gsap.registerPlugin(ScrollTrigger);
+
+        function setupAnimations() {
+            // Hero animations only (no scroll needed)
+            gsap.from(".hero-left > *", {
+                duration: 1.2, y: 60, opacity: 0, ease: "power4.out", stagger: 0.15
+            });
+            gsap.from(".hero-stat-card", {
+                duration: 1, y: 40, opacity: 0, ease: "power3.out", stagger: 0.1, delay: 0.4
+            });
+        }
+
+        // Use IntersectionObserver for scroll reveals — no stuck opacity issue
+        const revealEls = document.querySelectorAll('.card, .expertise-side-info > *, .stat-item, .case-card, .workflow-step, .pain-card');
+        revealEls.forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(24px)';
+            el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+        });
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry, i) => {
+                if (entry.isIntersecting) {
+                    setTimeout(() => {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }, 80);
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1 });
+
+        revealEls.forEach(el => observer.observe(el));
+
+        setupAnimations();
+        VanillaTilt.init(document.querySelectorAll("[data-tilt]"), { max: 12, speed: 400, glare: true, "max-glare": 0.15 });
+    </script>
+</body>
+
+</html>
